@@ -1,122 +1,192 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import "./App.css";
+
+const API_URL = "http://localhost:8000";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+  const [user, setUser] = useState(null);
+
+  const [error, setError] = useState("");
+  const [authMode, setAuthMode] = useState("login");
+
+  async function doLogin(event) {
+
+    // Don't refresh the page when user clicks "submit" the login button. Let React handle the changes
+    event.preventDefault();
+    setError("");
+
+    try {
+
+      // Send HTTP request to login endpoint
+      const response = await fetch(`${API_URL}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      // Get the data in json format
+      const data = await response.json();
+
+      // If response flags a HTTP error, flag here and return
+      if (!response.ok) {
+        setError(data.error || "Failed to login");
+        return;
+      }
+
+      setUser(data);
+
+    } catch (err) {
+      console.error("Login error:", err);
+      setError("Could not reach login server");
+    }
+  }
+
+  async function doRegistration(event) {
+
+    event.preventDefault();
+    setError("");
+
+    try {
+
+      // Send HTTP request to register endpoint
+      const response = await fetch(`${API_URL}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({firstName, lastName, email, password})
+      });
+
+      let data = await response.json();
+
+      if(!response.ok) {
+        setError(data.error || "Registration error");
+        return;
+      }
+
+      setUser(data);
+
+    } catch(err) {
+      console.log("Registration error:", err);
+      setError("Could not reach registration server");
+    }
+
+  }
+
+  // If we don't have an user, display the login page
+  if (!user) {
+
+    let errorElement = null;
+    if (error !== "") {
+      errorElement = <p>{error}</p>;
+    }
+
+    if(authMode === "login") {
+
+      // Return can only return a single tag. Wrap everything inside <main> tag
+      return (
+
+        <main>
+          <h1>Login</h1>
+          
+          <form onSubmit={doLogin}>
+
+            {/* The value is the content inside the input box */}
+            {/* Update the email value as the user inputs inside the input box (target is the <input> element itself) */}
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+
+            <button type="submit">Log In</button>
+
+          </form>
+          {errorElement}
+
+          <button type="button" 
+            onClick={() => {setAuthMode("register"); 
+            setError("")}}
+          >
+            Need an account? Register
+          </button>
+
+        </main>
+      );
+
+    }
+
+    return (
+
+      <main>
+        <h1>Register</h1>
+
+        <form onSubmit={doRegistration}>
+
+          <input
+            type="text"
+            placeholder="First Name"
+            value={firstName}
+            onChange={(event) => setFirstName(event.target.value)}
+          />
+
+          <input
+            type="text"
+            placeholder="Last Name"
+            value={lastName}
+            onChange={(event) => setLastName(event.target.value)}
+          />
+
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+
+          <button type="submit">Register</button>
+
+        </form>
+        {errorElement}
+
+        <button type="button" 
+          onClick={() => {setAuthMode("login"); 
+          setError("")}}
         >
-          Count is {count}
+          Already have an account? Log In
         </button>
-      </section>
 
-      <div className="ticks"></div>
+      </main>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+    );
+  
+  }
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  // If a user is logged in, display the user's name and give an option to log out
+  return (
+    <main>
+      <h1>Hello, {user.firstName}</h1>
+      <button onClick={() => setUser(null)}>Log out</button>
+    </main>
+  );
 }
 
-export default App
+export default App;
