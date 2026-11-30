@@ -124,3 +124,60 @@ export async function deleteCategory(categoryId, userId) {
     return data;
 
 }
+
+export async function getTasks(userId) {
+    const query = new URLSearchParams({ userId });
+    const response = await fetch(`${API_URL}/task?${query.toString()}`);
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Failed to fetch tasks");
+    }
+
+    return data;
+}
+
+export async function createTask(userId, categoryId, title, description, date) {
+    const response = await fetch(`${API_URL}/task`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, categoryId, title, description, date }),
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Failed to create task");
+    }
+
+    return data;
+}
+
+export async function updateTask(taskId, userId, changes) {
+    const response = await fetch(`${API_URL}/task/${encodeURIComponent(taskId)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, ...changes }),
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Failed to update task");
+    }
+
+    return data;
+}
+
+export async function deleteTask(taskId, userId) {
+    const response = await fetch(`${API_URL}/task/${encodeURIComponent(taskId)}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId }),
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Failed to delete task");
+    }
+
+    return data;
+}

@@ -1,4 +1,34 @@
-export function DashboardPage({ user, categories, error, categoryName, categoryColor, allowedColors, colorNames, onCategoryNameChange, onCategoryColorChange, onDeleteCategory, onSubmit, isEditing, onLogout, onEditCategory }) {
+export function DashboardPage({
+    user,
+    categories,
+    tasks,
+    error,
+    categoryName,
+    categoryColor,
+    allowedColors,
+    colorNames,
+    onCategoryNameChange,
+    onCategoryColorChange,
+    onDeleteCategory,
+    onSubmit,
+    isEditing,
+    onLogout,
+    onEditCategory,
+    taskTitle,
+    taskDescription,
+    taskDate,
+    taskCategoryId,
+    onTaskTitleChange,
+    onTaskDescriptionChange,
+    onTaskDateChange,
+    onTaskCategoryChange,
+    onSaveTask,
+    onCancelTaskEdit,
+    onEditTask,
+    onDeleteTask,
+    onToggleTask,
+    isEditingTask,
+}) {
     return (
         <main>
             <h1>Hello, {user.firstName}</h1>
@@ -56,6 +86,96 @@ export function DashboardPage({ user, categories, error, categoryName, categoryC
             </form>
 
             {error && <p>{error}</p>}
+
+            <h2>Tasks</h2>
+            {tasks.length === 0 ? ( <p>No tasks yet.</p> ) : (
+                <ul>
+                    {tasks.map((task) => {
+                        const taskCategory = categories.find(
+                            (category) => category._id === task.categoryId
+                        );
+
+                        return (
+                            <li key={task._id}>
+                                <strong>{task.title}</strong>
+                                {task.description && <p>{task.description}</p>}
+                                <p>
+                                    Category: {taskCategory?.name || "Category unavailable"} |
+                                    Due: {new Date(task.date).toLocaleDateString()} |
+                                    {task.isFinished ? " Completed" : " Not completed"}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => onEditTask(task)}
+                                >
+                                    Edit
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onToggleTask(task)}
+                                >
+                                    {task.isFinished ? "Mark incomplete" : "Mark complete"}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onDeleteTask(task._id)}
+                                >
+                                    Delete
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+
+            <h3>{isEditingTask ? "Edit task" : "Create task"}</h3>
+            {categories.length === 0 && (
+                <p>Create a category before adding tasks.</p>
+            )}
+            <form onSubmit={onSaveTask}>
+                <input
+                    type="text"
+                    placeholder="Task title"
+                    value={taskTitle}
+                    onChange={(event) => onTaskTitleChange(event.target.value)}
+                    required
+                />
+                <textarea
+                    placeholder="Description (optional)"
+                    value={taskDescription}
+                    onChange={(event) => onTaskDescriptionChange(event.target.value)}
+                />
+                <input
+                    type="date"
+                    value={taskDate}
+                    onChange={(event) => onTaskDateChange(event.target.value)}
+                    required
+                />
+                <select
+                    value={taskCategoryId}
+                    onChange={(event) => onTaskCategoryChange(event.target.value)}
+                    required
+                    disabled={categories.length === 0}
+                >
+                    {categories.length === 0 ? (
+                        <option value="">No categories available</option>
+                    ) : (
+                        categories.map((category) => (
+                            <option key={category._id} value={category._id}>
+                                {category.name}
+                            </option>
+                        ))
+                    )}
+                </select>
+                <button type="submit" disabled={categories.length === 0}>
+                    {isEditingTask ? "Save task" : "Create task"}
+                </button>
+                {isEditingTask && (
+                    <button type="button" onClick={onCancelTaskEdit}>
+                        Cancel
+                    </button>
+                )}
+            </form>
 
             <button onClick={onLogout}>
                 Log out

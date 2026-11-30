@@ -6,7 +6,11 @@ import {
   getCategories as getCategoriesRequest, 
   buildCategory as buildCategoryRequest,
   changeCategory as changeCategoryRequest,
-  deleteCategory as deleteCategoryRequest
+  deleteCategory as deleteCategoryRequest,
+  getTasks as getTasksRequest,
+  createTask as createTaskRequest,
+  updateTask as updateTaskRequest,
+  deleteTask as deleteTaskRequest
 } from "./services/api";
 
 import "./App.css";
@@ -24,6 +28,7 @@ function App() {
   const [editingCategoryId, setEditingCategoryId] = useState(null);
 
   const [categories, setCategories] = useState([]);
+  const [tasks, setTasks] = useState([]);
   const [user, setUser] = useState(null);
   const [authMode, setAuthMode] = useState("login");
 
@@ -32,6 +37,11 @@ function App() {
   
   const [categoryName, setCategoryName] = useState("");
   const [categoryColor, setCategoryColor] = useState(ALLOWED_COLORS[0]);
+  const [editingTaskId, setEditingTaskId] = useState(null);
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskDescription, setTaskDescription] = useState("");
+  const [taskDate, setTaskDate] = useState("");
+  const [taskCategoryId, setTaskCategoryId] = useState("");
 
   async function doLogin(event) {
 
@@ -48,6 +58,7 @@ function App() {
 
       if (userId) {
         await fetchCategories(userId);
+        await fetchTasks(userId);
       } else {
         console.error("No user ID found in login response:", data);
       }
@@ -71,6 +82,7 @@ function App() {
 
       if(data.userId) {
         await fetchCategories(data.userId);
+        await fetchTasks(data.userId);
       }
 
     } catch(err) {
@@ -86,12 +98,110 @@ function App() {
 
       const data = await getCategoriesRequest(userId);
       setCategories(data);
+      setTaskCategoryId((currentCategoryId) => (
+        data.some((category) => category._id === currentCategoryId)
+          ? currentCategoryId
+          : data[0]?._id || ""
+      ));
 
     } catch(err) {
       console.error("Fetch category error:", err);
       setError(err.message);
     }
 
+  }
+
+  async function fetchTasks(userId) {
+    try {
+      const data = await getTasksRequest(userId);
+      setTasks(data);
+    } catch (err) {
+      console.error("Fetch tasks error:", err);
+      setError(err.message);
+    }
+  }
+
+  function resetTaskForm() {
+    setEditingTaskId(null);
+    setTaskTitle("");
+    setTaskDescription("");
+    setTaskDate("");
+    setTaskCategoryId(categories[0]?._id || "");
+  }
+
+  async function saveTask(event) {
+    event.preventDefault();
+    setError("");
+
+    if (!user?.userId) {
+      setError("You must be logged in to save a task");
+      return;
+    }
+
+    if (!taskCategoryId) {
+      setError("Create or select a category before saving a task");
+      return;
+    }
+
+    try {
+      if (editingTaskId) {
+        await updateTaskRequest(editingTaskId, user.userId, {
+          categoryId: taskCategoryId,
+          title: taskTitle,
+          description: taskDescription,
+          date: taskDate,
+        });
+      } else {
+        await createTaskRequest(
+          user.userId,
+          taskCategoryId,
+          taskTitle,
+          taskDescription,
+          taskDate
+        );
+      }
+
+      await fetchTasks(user.userId);
+      resetTaskForm();
+    } catch (err) {
+      console.error("Task save error:", err);
+      setError(err.message);
+    }
+  }
+
+  async function removeTask(taskId) {
+    if (!user?.userId) {
+      setError("You must be logged in to delete a task");
+      return;
+    }
+
+    try {
+      await deleteTaskRequest(taskId, user.userId);
+      await fetchTasks(user.userId);
+      if (editingTaskId === taskId) {
+        resetTaskForm();
+      }
+    } catch (err) {
+      console.error("Task deletion error:", err);
+      setError(err.message);
+    }
+  }
+
+  async function toggleTaskCompletion(task) {
+    if (!user?.userId) {
+      setError("You must be logged in to update a task");
+      return;
+    }
+
+    try {
+      await updateTaskRequest(task._id, user.userId, {
+        isFinished: !task.isFinished,
+      });
+      await fetchTasks(user.userId);
+    } catch (err) {
+      console.error("Task status update error:", err);
+      setError(err.message);
+    }
   }
 
   async function createCategory(event) {
@@ -221,12 +331,33 @@ function App() {
       user={user}
       categories={categories}
       error={error}
+      tasks={tasks}
       categoryName={categoryName}
       categoryColor={categoryColor}
       allowedColors={ALLOWED_COLORS}
       colorNames={COLOR_NAMES}
       onCategoryNameChange={setCategoryName}
       onCategoryColorChange={setCategoryColor}
+      taskTitle={taskTitle}
+      taskDescription={taskDescription}
+      taskDate={taskDate}
+      taskCategoryId={taskCategoryId}
+      onTaskTitleChange={setTaskTitle}
+      onTaskDescriptionChange={setTaskDescription}
+      onTaskDateChange={setTaskDate}
+      onTaskCategoryChange={setTaskCategoryId}
+      onSaveTask={saveTask}
+      onCancelTaskEdit={resetTaskForm}
+      onEditTask={(task) => {
+        setEditingTaskId(task._id);
+        setTaskTitle(task.title);
+        setTaskDescription(task.description || "");
+        setTaskDate(new Date(task.date).toISOString().slice(0, 10));
+        setTaskCategoryId(task.categoryId);
+      }}
+      onDeleteTask={removeTask}
+      onToggleTask={toggleTaskCompletion}
+      isEditingTask={Boolean(editingTaskId)}
       onDeleteCategory={removeCategory}
       onSubmit={saveCategory}
       isEditing={Boolean(editingCategoryId)}
@@ -234,9 +365,12 @@ function App() {
         setUser(null);
         setPassword("");
         setCategories([]);
+        setTasks([]);
         setEmail("");
         setCategoryName("");
         setCategoryColor(ALLOWED_COLORS[0]);
+        setEditingCategoryId(null);
+        resetTaskForm();
       }}
       onEditCategory={(category) => {
         setEditingCategoryId(category._id);
