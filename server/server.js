@@ -126,6 +126,7 @@ app.post("/register", async (req, res) => {
 
             res.status(201).json(
                 {
+                    userId: result.insertedId,
                     firstName: firstName,
                     lastName: lastName,
                     email: email
@@ -876,8 +877,6 @@ app.get("/category", async (req, res) => {
 
     // Get userId from the querystring
     let userId = req.query.userId;
-
-    console.log("GET /category req.query:", req.query);
 
     if (typeof userId !== "string" || userId.trim() === "") {
         invalidField(res);
