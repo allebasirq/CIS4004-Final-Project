@@ -29,158 +29,258 @@ export function DashboardPage({
     onToggleTask,
     isEditingTask,
 }) {
+
+    let errorElement = null;
+    
+    // Assign corresponding error if it exists
+    if(error) errorElement = <p className="error-message" role="alert"> {error} </p>
+
     return (
-        <main>
-            <h1>Hello, {user.firstName}</h1>
 
-            <h2>Categories</h2>
-            <ul>
-                {categories.map((category) => (
-                    <li key={category._id}>
-                        {category.name}
+        <main className="dashboard">
 
-                        <button
-                            type="button"
-                            onClick={() => onEditCategory(category)}
-                        >
-                            Edit
-                        </button>
+            <header className="dashboard-header">
 
-                        <button
-                            type="button"
-                            onClick={() => onDeleteCategory(category._id)}
-                        >
-                            Delete
-                        </button>
+                <div>
+                    <p className="brand-name">PebblePlan</p>
+                    <h1>Hello, {user.firstName}</h1>
+                    <p className="sub-text">Keep track of your plans</p>
+                </div>
 
-                    </li>
-                ))}
-            </ul>
-
-            <h3>Create new category</h3>
-
-            <form onSubmit={onSubmit}>
-
-                <input
-                    type="text"
-                    placeholder="Category Name"
-                    value={categoryName}
-                    onChange={(event) => onCategoryNameChange(event.target.value)}
-                />
-
-                <select
-                value={categoryColor}
-                onChange={(event) => onCategoryColorChange(event.target.value)}
-                >
-                {allowedColors.map((color, index) => (
-                    <option key={color} value={color}>
-                    {colorNames[index]}
-                    </option>
-                ))}
-                </select>
-
-                <button type="submit">
-                    {isEditing ? "Save Changes" : "Create Category"}
+                <button className="button button-secondary" type="button" onClick={onLogout}>
+                    Log out
                 </button>
 
-            </form>
+            </header>
 
-            {error && <p>{error}</p>}
+            {errorElement}
 
-            <h2>Tasks</h2>
-            {tasks.length === 0 ? ( <p>No tasks yet.</p> ) : (
-                <ul>
-                    {tasks.map((task) => {
-                        const taskCategory = categories.find(
-                            (category) => category._id === task.categoryId
-                        );
+            <div className="dashboard-grid">
 
-                        return (
-                            <li key={task._id}>
-                                <strong>{task.title}</strong>
-                                {task.description && <p>{task.description}</p>}
-                                <p>
-                                    Category: {taskCategory?.name || "Category unavailable"} |
-                                    Due: {new Date(task.date).toLocaleDateString()} |
-                                    {task.isFinished ? " Completed" : " Not completed"}
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={() => onEditTask(task)}
-                                >
-                                    Edit
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => onToggleTask(task)}
-                                >
-                                    {task.isFinished ? "Mark incomplete" : "Mark complete"}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => onDeleteTask(task._id)}
-                                >
-                                    Delete
-                                </button>
+                <section className="panel">
+
+                    <div className="section-heading">
+                        <div>
+                            <p className="eyebrow">Organize</p>
+                            <h2>Categories</h2>
+                        </div>
+                    </div>
+
+                    {/* If we don't have any categories, output message to user for better clarification */}
+                    {categories.length === 0 && ( <p className="empty-state">Create a category to start organizing tasks.</p>)}
+
+                    <ul className="category-list">
+
+                        {categories.map((category) => (
+                            <li className="category-row" key={category._id}>
+
+                                <span className="category-name">
+                                    <span
+                                        className="category-dot"
+                                        style={{ backgroundColor: category.color }}
+                                    />
+                                    {category.name}
+                                </span>
+
+                                <span className="button-group">
+
+                                    <button
+                                        className="button button-small button-secondary"
+                                        type="button"
+                                        onClick={() => onEditCategory(category)}
+                                    >
+                                        Edit
+                                    </button>
+
+                                    <button
+                                        className="button button-small button-delete"
+                                        type="button"
+                                        onClick={() => onDeleteCategory(category._id)}
+                                    >
+                                        Delete
+                                    </button>
+
+                                </span>
                             </li>
-                        );
-                    })}
-                </ul>
-            )}
+                        ))}
 
-            <h3>{isEditingTask ? "Edit task" : "Create task"}</h3>
-            {categories.length === 0 && (
-                <p>Create a category before adding tasks.</p>
-            )}
-            <form onSubmit={onSaveTask}>
-                <input
-                    type="text"
-                    placeholder="Task title"
-                    value={taskTitle}
-                    onChange={(event) => onTaskTitleChange(event.target.value)}
-                    required
-                />
-                <textarea
-                    placeholder="Description (optional)"
-                    value={taskDescription}
-                    onChange={(event) => onTaskDescriptionChange(event.target.value)}
-                />
-                <input
-                    type="date"
-                    value={taskDate}
-                    onChange={(event) => onTaskDateChange(event.target.value)}
-                    required
-                />
-                <select
-                    value={taskCategoryId}
-                    onChange={(event) => onTaskCategoryChange(event.target.value)}
-                    required
-                    disabled={categories.length === 0}
-                >
-                    {categories.length === 0 ? (
-                        <option value="">No categories available</option>
-                    ) : (
-                        categories.map((category) => (
-                            <option key={category._id} value={category._id}>
-                                {category.name}
-                            </option>
-                        ))
-                    )}
-                </select>
-                <button type="submit" disabled={categories.length === 0}>
-                    {isEditingTask ? "Save task" : "Create task"}
-                </button>
-                {isEditingTask && (
-                    <button type="button" onClick={onCancelTaskEdit}>
-                        Cancel
-                    </button>
-                )}
-            </form>
+                    </ul>
 
-            <button onClick={onLogout}>
-                Log out
-            </button>
+                     {/* Change button accordingly */}
+                    <h3>{isEditing ? "Edit category" : "Create a category"}</h3>
 
+                    <form className="category-form" onSubmit={onSubmit}>
+
+                        <input
+                            type="text"
+                            placeholder="Category name"
+                            value={categoryName}
+                            onChange={(event) => onCategoryNameChange(event.target.value)}
+                            required
+                        />
+
+                        <select
+                            value={categoryColor}
+                            onChange={(event) => onCategoryColorChange(event.target.value)}
+                        >
+                            {allowedColors.map((color, index) => (
+                                <option key={color} value={color}>
+                                    {colorNames[index]}
+                                </option>
+                            ))}
+                        </select>
+                        
+                        {/* Change the title of the button according to the current state */}
+                        <button className="button button-primary" type="submit">
+                            {isEditing ? "Save changes" : "Add category"}
+                        </button>
+
+                    </form>
+                </section>
+
+                <section className="panel">
+                    
+                    <div className="section-heading">
+
+                        <div>
+                            <p className="eyebrow">Your schedule</p>
+                            <h2>Tasks</h2>
+                        </div>
+                        
+                        {/* How many tasks we currently have */}
+                        <span className="task-count">{tasks.length}</span>
+                    </div>
+                    
+                    {tasks.length === 0 && ( <p className="empty-state">You currently have no tasks.</p>)}
+                    
+                    {/* Where each task will be */}
+                    <ul className="task-list">
+
+                        {tasks.map((task) => {
+                            const taskCategory = categories.find(
+                                (category) => category._id === task.categoryId
+                            );
+
+                            return (
+                                <li
+                
+                                    className={`task-card${task.isFinished ? " task-card-completed" : ""}`}
+                                    key={task._id}
+                                >
+                                    <div className="task-card-content">
+
+                                        <strong>{task.title}</strong>
+
+                                        {task.description && <p className="muted-text">{task.description}</p>}
+
+                                        <p className="task-meta">
+                                            <span className="category-label">{taskCategory?.name || "Category unavailable"}</span>
+                                            <span>Due {new Date(task.date).toLocaleDateString()}</span>
+                                            <span>{task.isFinished ? "Completed" : "In progress"}</span>
+                                        </p>
+
+                                    </div>
+
+                                    <span className="button-group task-actions">
+
+                                        <button
+                                            className="button button-small button-secondary"
+                                            type="button"
+                                            onClick={() => onEditTask(task)}
+                                        >
+                                            Edit
+                                        </button>
+
+                                        <button
+                                            className="button button-small button-secondary"
+                                            type="button"
+                                            onClick={() => onToggleTask(task)}
+                                        >
+                                            {task.isFinished ? "Reopen" : "Complete"}
+                                        </button>
+
+                                        <button
+                                            className="button button-small button-delete"
+                                            type="button"
+                                            onClick={() => onDeleteTask(task._id)}
+                                        >
+                                            Delete
+                                        </button>
+
+                                    </span>
+                                </li>
+                            );
+                        })}
+                    </ul>
+
+                    <h3>{isEditingTask ? "Edit task" : "Add a task"}</h3>
+
+                    {categories.length === 0 && ( <p className="empty-state">Create a category before adding tasks.</p>)}
+
+                    <form className="task-form" onSubmit={onSaveTask}>
+
+                        <input
+                            type="text"
+                            placeholder="Task title"
+                            value={taskTitle}
+                            onChange={(event) => onTaskTitleChange(event.target.value)}
+                            required
+                        />
+
+                        <input
+                            type="date"
+                            value={taskDate}
+                            onChange={(event) => onTaskDateChange(event.target.value)}
+                            required
+                        />
+
+                        <textarea
+                            placeholder="Description (optional)"
+                            value={taskDescription}
+                            onChange={(event) => onTaskDescriptionChange(event.target.value)}
+                        />
+
+                        <select
+                            value={taskCategoryId}
+                            onChange={(event) => onTaskCategoryChange(event.target.value)}
+                            required
+                        >
+                            {categories.length === 0 ? (
+                                <option value="">No categories available</option>
+                            ) : (
+                                categories.map((category) => (
+                                    <option key={category._id} value={category._id}>
+                                        {category.name}
+                                    </option>
+                                ))
+                            )}
+
+                        </select>
+
+                        <span className="button-group task-form__actions">
+
+                            <button
+                                className="button button-primary"
+                                type="submit"
+                            >
+                                {isEditingTask ? "Save task" : "Add task"}
+                            </button>
+
+                            {isEditingTask && (
+                                <button
+                                    className="button button-secondary"
+                                    type="button"
+                                    onClick={onCancelTaskEdit}
+                                >
+                                    Cancel
+                                </button>
+                            )}
+                            
+                        </span>
+
+                    </form>
+                </section>
+            </div>
         </main>
     );
 }

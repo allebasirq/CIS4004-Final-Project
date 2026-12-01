@@ -83,6 +83,11 @@ function App() {
       if(data.userId) {
         await fetchCategories(data.userId);
         await fetchTasks(data.userId);
+
+        setFirstName("");
+        setLastName("");
+        setEmail("");
+        setPassword("");
       }
 
     } catch(err) {
@@ -178,6 +183,7 @@ function App() {
     try {
       await deleteTaskRequest(taskId, user.userId);
       await fetchTasks(user.userId);
+
       if (editingTaskId === taskId) {
         resetTaskForm();
       }
@@ -196,6 +202,7 @@ function App() {
     try {
       await updateTaskRequest(task._id, user.userId, {
         isFinished: !task.isFinished,
+
       });
       await fetchTasks(user.userId);
     } catch (err) {
@@ -282,7 +289,7 @@ function App() {
 
   }
 
-  // If we don't have a user, display the login or registration page
+  // If we don't have a user, either display the login or registration page
   if (!user) {
 
     if(authMode === "login") {
@@ -363,6 +370,7 @@ function App() {
       isEditing={Boolean(editingCategoryId)}
       onLogout={() => {
         setUser(null);
+        setError("");
         setPassword("");
         setCategories([]);
         setTasks([]);

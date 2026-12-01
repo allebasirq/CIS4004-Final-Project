@@ -1,11 +1,10 @@
 CIS4004 Final Project
 
 Requirements
-- Node.js and npm
-- MongoDB server
+- Node.js, npm, MongoDB server
 
 Start MongoDB first
-MongoDB must be running on localhost port 27017 before starting the API server.
+MongoDB must be running on localhost port 27017 before starting the API server
 
 macOS Apple Silicon:
 Run this from the directory containing the mongodb-macos-aarch64--9.0.8 folder:
